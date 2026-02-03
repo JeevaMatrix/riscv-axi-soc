@@ -1,0 +1,63 @@
+
+### 🔧 **FILES THAT NEED CHANGES (for SoC-ready core)**
+
+1. **`top.v`**
+2. **`program_counter.v`**
+3. **`reg_file.v`**
+4. **`control_unit.v`**
+5. **`branch_adder.v`** *(only if it directly updates PC without stall gating)*
+6. **`PC_inc.v`** *(only to respect stall via PC logic)*
+
+---
+
+### ❌ **FILES TO REMOVE / NOT USE**
+
+* `instruction_mem.v`
+* `data_mem.v`
+
+---
+
+### ✅ **FILES THAT DO NOT NEED ANY CHANGE**
+
+* `ALU_unit.v`
+* `ALU_control.v`
+* `ImmGen.v`
+* `mux.v`
+* `gatelogic.v`
+
+
+Your core must explicitly say:
+“I want an instruction”
+“I got the instruction”
+
+So internally you’ll generate:
+if_req
+if_pc
+consume if_instr, if_ready
+
+No AXI here — just clean handshake signals.
+
+stall added files:
+
+program_counter.v
+reg_file.v
+
+
+
+signals:
+    // Instruction fetch
+    input  wire        if_req,    --- request transaction
+    input  wire [31:0] if_pc,      --- address to look for instruction
+    output reg  [31:0] if_instr,    --- instruction
+    output reg         if_ready,    --- here is your address - safe to lach
+
+    // Data memory
+    input  wire        mem_req,     ---I want to access data memory.
+    input  wire        mem_write,   ---This is a STORE (write). 1-store, 0-load
+    input  wire [31:0] mem_addr,    ---Access memory at this address. --Comes from ALU result
+    input  wire [31:0] mem_wdata,   ---Data to write (STORE).--Comes from rs2
+    output reg  [31:0] mem_rdata,   ---Here is the data you loaded -Valid only when mem_ready = 1
+    output reg         mem_ready,   ---Memory access finished.
+
+    // Stall CPU
+    output reg         stall,

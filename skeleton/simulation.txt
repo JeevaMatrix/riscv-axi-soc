@@ -1,0 +1,41 @@
+command
+
+iverilog -g2012 -o sim.vvp
+src/core/*.v
+src/apb_gpio.v
+src/apb_id_counter.v
+src/apb_interconnect.v
+src/apb_master.v
+src/axi_to_apb_bridge.v
+src/axi_interconnect.v
+src/axi_rom_slave.v
+src/axi_sram_slave.v
+src/cpu_axi_wrapper.v
+src/top_soc.v
+tb/top_soc_tb.sv
+
+
+
+This one tests: (ALU, register write, no memory yet):
+
+00500093   // addi x1, x0, 5
+00A00113   // addi x2, x0, 10
+002081B3   // add  x3, x1, x2
+00000013   // nop
+
+Expected:
+x1 = 5
+x2 = 10
+x3 = 15
+
+
+GPIO / ID-counter test program (next step):
+
+40000137   // lui  x2, 0x40000     (GPIO base)
+00100193   // addi x3, x0, 1
+00312023   // sw   x3, 0(x2)
+
+40001137   // lui  x2, 0x40001     (ID counter base)
+00012183   // lw   x3, 0(x2)
+
+00000013
